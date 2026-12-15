@@ -34,7 +34,7 @@ class BasicAuth implements MiddlewareInterface
         }
 
         $authorizationHeaderCredentials = $this->getCredentialsFromAuthorizationHeader($request);
-        if ($authorizationHeaderCredentials && in_array($authorizationHeaderCredentials, $this->getCredentials($site))) {
+        if ($authorizationHeaderCredentials && in_array($authorizationHeaderCredentials, $this->getCredentials($site), true)) {
             return $handler->handle($request);
         }
 
