@@ -7,6 +7,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Http\HtmlResponse;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -25,7 +26,7 @@ class BasicAuth implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        if ($this->isAccessGrantedForDeveloperIps($site) && $this->isVisitorIpMatchingDeveloperIpMask()) {
+        if ($this->isAccessGrantedForDeveloperIps($site) && $this->isVisitorIpMatchingDeveloperIpMask($request)) {
             return $handler->handle($request);
         }
 
@@ -61,10 +62,14 @@ class BasicAuth implements MiddlewareInterface
         }
     }
 
-    protected function isVisitorIpMatchingDeveloperIpMask(): bool
+    protected function isVisitorIpMatchingDeveloperIpMask(ServerRequestInterface $request): bool
     {
+        $normalizedParams = $request->getAttribute('normalizedParams');
+        if (!$normalizedParams instanceof NormalizedParams) {
+            return false;
+        }
         return GeneralUtility::cmpIP(
-            GeneralUtility::getIndpEnv('REMOTE_ADDR'),
+            $normalizedParams->getRemoteAddress(),
             $GLOBALS['TYPO3_CONF_VARS']['SYS']['devIPmask']
         );
     }

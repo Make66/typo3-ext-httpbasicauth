@@ -1,6 +1,6 @@
 {
   "name": "christophlehmann/httpbasicauth",
-  "description": "HTTP Basic Auth for TYPO3 12.4 and 13.4",
+  "description": "HTTP Basic Auth - HTTP Basic Auth via Site Configuration for TYPO3 12.4, 13.4 and 14.3",
   "type": "typo3-cms-extension",
   "license": [
     "GPL-2.0-or-later"
@@ -19,11 +19,15 @@
   ],
   "require": {
     "php": "^8.1",
-    "typo3/cms-core": "^12.4 || ^13.4"
+    "typo3/cms-core": "^12.4 || ^13.4 || ^14.3"
   },
   "extra": {
     "typo3/cms": {
-      "extension-key": "httpbasicauth"
+      "extension-key": "httpbasicauth",
+      "version": "3.1.0",
+      "Package": {
+        "providesPackages": {}
+      }
     }
   },
   "autoload": {
