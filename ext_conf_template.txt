@@ -3,3 +3,6 @@ enabledContexts =
 
 # cat=basic; type=string; label=Disabled application contexts: Comma-separated list of application contexts in which HTTP basic auth is never active, even if enabled in the site configuration, e.g. "Development, Production/Live". Sub-contexts are matched as above. Takes precedence over the enabled contexts.
 disabledContexts =
+
+# cat=basic; type=string; label=Allowed IP addresses: Comma-separated list of IP addresses or ranges that get access without basic auth, e.g. "203.0.113.10, 192.168.1.*, 10.0.0.0/8, 2001:db8::/32". Same syntax as devIPmask (wildcards, CIDR, IPv6). Applies to all sites with basic auth enabled. Behind a reverse proxy, configure SYS/reverseProxyIP so the visitor's real IP is used.
+allowedIps =

@@ -29,6 +29,20 @@ The same values can be set in `config/system/settings.php` or `additional.php`:
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['httpbasicauth']['enabledContexts'] = 'Production/Staging';
 ```
 
+## Allowed IP addresses (extension configuration)
+
+`allowedIps` in the extension configuration is a comma-separated list of IP addresses or ranges that get access without basic auth, on every site where basic auth is enabled. It uses the same syntax as `devIPmask` (`GeneralUtility::cmpIP`):
+
+* single addresses: `203.0.113.10`
+* wildcards: `192.168.1.*`
+* CIDR ranges: `10.0.0.0/8`, `2001:db8::/32`
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['httpbasicauth']['allowedIps'] = '203.0.113.10, 10.0.0.0/8';
+```
+
+Behind a reverse proxy or load balancer, configure `$GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyIP']` (and `reverseProxyHeaderMultiValue`), otherwise TYPO3 sees the proxy's address instead of the visitor's.
+
 ## Webserver environment
 
 You may need to add `SetEnvIf Authorization .+ HTTP_AUTHORIZATION=$0` to your `.htaccess` to make it work, see #6

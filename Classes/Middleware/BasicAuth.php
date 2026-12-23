@@ -32,6 +32,10 @@ class BasicAuth implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        if ($this->isVisitorIpAllowedByExtensionConfiguration($request)) {
+            return $handler->handle($request);
+        }
+
         if ($this->isAccessGrantedForDeveloperIps($site) && $this->isVisitorIpMatchingDeveloperIpMask($request)) {
             return $handler->handle($request);
         }
@@ -91,17 +95,45 @@ class BasicAuth implements MiddlewareInterface
 
     protected function getContextList(string $path): array
     {
+        $contexts = array_map(
+            static fn(string $context): string => rtrim($context, '/'),
+            $this->getExtensionConfigurationList($path)
+        );
+        return array_values(array_filter($contexts, static fn(string $context): bool => $context !== ''));
+    }
+
+    /**
+     * Comma-separated option of the extension configuration as a list; empty if the
+     * extension is not configured yet or the option is missing.
+     */
+    protected function getExtensionConfigurationList(string $path): array
+    {
         try {
             $value = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('httpbasicauth', $path);
         } catch (\Exception) {
-            // Extension not configured yet or option missing: no restriction
             return [];
         }
-        $contexts = array_map(
-            static fn(string $context): string => rtrim($context, '/'),
-            GeneralUtility::trimExplode(',', (string)$value, true)
-        );
-        return array_values(array_filter($contexts, static fn(string $context): bool => $context !== ''));
+        return GeneralUtility::trimExplode(',', (string)$value, true);
+    }
+
+    /**
+     * IP addresses and ranges from the extension configuration ("allowedIps") get access
+     * without credentials. Supports the devIPmask syntax: wildcards, CIDR ranges and IPv6.
+     */
+    protected function isVisitorIpAllowedByExtensionConfiguration(ServerRequestInterface $request): bool
+    {
+        $allowedIps = $this->getExtensionConfigurationList('allowedIps');
+        $remoteAddress = $this->getRemoteAddress($request);
+        if ($allowedIps === [] || $remoteAddress === '') {
+            return false;
+        }
+        return GeneralUtility::cmpIP($remoteAddress, implode(',', $allowedIps));
+    }
+
+    protected function getRemoteAddress(ServerRequestInterface $request): string
+    {
+        $normalizedParams = $request->getAttribute('normalizedParams');
+        return $normalizedParams instanceof NormalizedParams ? $normalizedParams->getRemoteAddress() : '';
     }
 
     protected function isAccessGrantedForDeveloperIps(Site $site): bool
@@ -116,14 +148,11 @@ class BasicAuth implements MiddlewareInterface
 
     protected function isVisitorIpMatchingDeveloperIpMask(ServerRequestInterface $request): bool
     {
-        $normalizedParams = $request->getAttribute('normalizedParams');
-        if (!$normalizedParams instanceof NormalizedParams) {
+        $remoteAddress = $this->getRemoteAddress($request);
+        if ($remoteAddress === '') {
             return false;
         }
-        return GeneralUtility::cmpIP(
-            $normalizedParams->getRemoteAddress(),
-            $GLOBALS['TYPO3_CONF_VARS']['SYS']['devIPmask']
-        );
+        return GeneralUtility::cmpIP($remoteAddress, $GLOBALS['TYPO3_CONF_VARS']['SYS']['devIPmask']);
     }
 
     protected function isAccessGrantedForBackendUsers(Site $site): bool
