@@ -9,6 +9,26 @@ Fork of [christophlehmann/httpbasicauth](https://github.com/christophlehmann/htt
 
 ![site configuration](https://raw.githubusercontent.com/Make66/typo3-ext-httpbasicauth/master/Documentation/configuration.png)
 
+## Application contexts (extension configuration)
+
+In *Admin Tools > Settings > Extension Configuration > httpbasicauth* you can limit in which TYPO3 application contexts HTTP basic auth is active at all, independent of the site configuration:
+
+* **Enabled application contexts** (`enabledContexts`): comma-separated list; basic auth only runs in these contexts. Empty (default) means all contexts.
+* **Disabled application contexts** (`disabledContexts`): comma-separated list; basic auth never runs in these contexts. Takes precedence over the enabled contexts.
+
+A context also matches its sub-contexts: `Production` covers `Production` and `Production/Staging`, while `Production/Staging` only covers staging.
+
+Examples:
+
+* Protect only staging: `enabledContexts = Production/Staging`
+* Protect everything except live and local development: `disabledContexts = Production/Live, Development`
+
+The same values can be set in `config/system/settings.php` or `additional.php`:
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['httpbasicauth']['enabledContexts'] = 'Production/Staging';
+```
+
 ## Webserver environment
 
 You may need to add `SetEnvIf Authorization .+ HTTP_AUTHORIZATION=$0` to your `.htaccess` to make it work, see #6

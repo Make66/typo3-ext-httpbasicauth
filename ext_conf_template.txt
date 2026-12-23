@@ -1,0 +1,5 @@
+# cat=basic; type=string; label=Enabled application contexts: Comma-separated list of application contexts in which HTTP basic auth is active, e.g. "Production/Staging". A context also matches its sub-contexts, so "Production" includes "Production/Staging". Leave empty to allow it in all contexts.
+enabledContexts =
+
+# cat=basic; type=string; label=Disabled application contexts: Comma-separated list of application contexts in which HTTP basic auth is never active, even if enabled in the site configuration, e.g. "Development, Production/Live". Sub-contexts are matched as above. Takes precedence over the enabled contexts.
+disabledContexts =
