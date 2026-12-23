@@ -1,5 +1,5 @@
 {
-  "name": "christophlehmann/httpbasicauth",
+  "name": "taketool/httpbasicauth",
   "description": "HTTP Basic Auth - HTTP Basic Auth via Site Configuration for TYPO3 12.4, 13.4 and 14.3",
   "type": "typo3-cms-extension",
   "license": [
@@ -9,7 +9,8 @@
     "authentication"
   ],
   "support": {
-    "issues": "https://github.com/christophlehmann/httpbasicauth"
+    "issues": "https://github.com/Make66/typo3-ext-httpbasicauth/issues",
+    "source": "https://github.com/Make66/typo3-ext-httpbasicauth"
   },
   "authors": [
     {
@@ -17,6 +18,9 @@
       "email": "post@christophlehmann.eu"
     }
   ],
+  "replace": {
+    "christophlehmann/httpbasicauth": "self.version"
+  },
   "require": {
     "php": "^8.1",
     "typo3/cms-core": "^12.4 || ^13.4 || ^14.3"
@@ -24,7 +28,7 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "httpbasicauth",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "Package": {
         "providesPackages": {}
       }
